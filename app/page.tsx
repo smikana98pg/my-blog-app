@@ -1,65 +1,104 @@
-import Image from "next/image";
+// ============================================================
+// ホームページ (/)
+// ============================================================
+// サイトのトップページ。以下の2セクションを表示する:
+//   1. Qiita記事一覧 (最新4件) → もっと見るで Qiita へ外部リンク
+//   2. ブログ記事一覧 (最新4件) → もっと見るで /blogs へ遷移
+//
+// データ取得:
+//   - "use client" を使いブラウザ側で API Route を fetch する
+//   - /api/qiita → Qiita API からデータを取得 (4件)
+//   - /api/blogs?limit=4 → microCMS からデータを取得 (4件)
+//   - どちらも環境変数が未設定の場合はサンプルデータが返る
+// ============================================================
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import QiitaCard from "@/app/components/QiitaCard";
+import BlogCard from "@/app/components/BlogCard";
+import { QiitaItem, Blog } from "@/app/lib/types";
 
 export default function Home() {
+  // 取得した Qiita 記事を保持するステート
+  const [qiitaItems, setQiitaItems] = useState<QiitaItem[]>([]);
+  // 取得したブログ記事を保持するステート
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+
+  useEffect(() => {
+    // --- Qiita 記事を取得 ---
+    // /api/qiita は API Route (app/api/qiita/route.ts) で処理される
+    // トークンが設定されていれば実際の Qiita API を叩く
+    fetch("/api/qiita")
+      .then((res) => res.json())
+      .then((data: QiitaItem[]) => setQiitaItems(data))
+      .catch(() => {}); // エラー時は何も表示しない（空配列のまま）
+
+    // --- ブログ記事を取得 (4件) ---
+    // /api/blogs は API Route (app/api/blogs/route.ts) で処理される
+    // ?limit=4 でトップページ用に4件だけ取得する
+    fetch("/api/blogs?limit=4")
+      .then((res) => res.json())
+      .then((data: { contents: Blog[] }) => setBlogs(data.contents))
+      .catch(() => {}); // エラー時は何も表示しない（空配列のまま）
+  }, []); // マウント時に1度だけ実行
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div className="min-h-screen bg-white">
+      {/* ヘッダー: サイト名を表示 */}
+      <header className="border-b border-gray-200 px-6 py-4">
+        <h1 className="text-base font-bold text-gray-800">My Tech Blog</h1>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-6 py-8 space-y-12">
+        {/* ===== Qiita記事一覧セクション ===== */}
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-gray-800">Qiita記事一覧</h2>
+            {/* 「もっと見る」は Qiita のプロフィールページへ外部リンク */}
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="https://qiita.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-gray-500 hover:text-gray-700"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              もっと見る →
+            </a>
+          </div>
+          {/* 2列 (モバイル) / 4列 (sm以上) のグリッドレイアウト */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {qiitaItems.map((item) => (
+              <QiitaCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+
+        {/* ===== ブログ記事一覧セクション ===== */}
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-gray-800">ブログ記事一覧</h2>
+            {/* 「もっと見る」は /blogs (全記事一覧) へ SPA ナビゲーション */}
+            <Link
+              href="/blogs"
+              className="text-sm text-gray-500 hover:text-gray-700"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+              もっと見る →
+            </Link>
+          </div>
+          {/* 2列 (モバイル) / 4列 (sm以上) のグリッドレイアウト */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {blogs.map((blog) => (
+              <BlogCard key={blog.id} blog={blog} />
+            ))}
+          </div>
+        </section>
       </main>
+
+      {/* フッター */}
+      <footer className="border-t border-gray-200 mt-12 py-6 text-center text-sm text-gray-500">
+        Copyright © 2025 - All right reserved by ACME Industries Ltd
+      </footer>
     </div>
   );
 }
