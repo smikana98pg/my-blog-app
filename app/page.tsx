@@ -45,60 +45,48 @@ export default function Home() {
   }, []); // マウント時に1度だけ実行
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* ヘッダー: サイト名を表示 */}
-      <header className="border-b border-gray-200 px-6 py-4">
-        <h1 className="text-base font-bold text-gray-800">My Tech Blog</h1>
-      </header>
+    <main className="max-w-5xl mx-auto px-6 py-8 space-y-12">
+      {/* ===== Qiita記事一覧セクション ===== */}
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-bold text-gray-800">Qiita記事一覧</h2>
+          {/* 「もっと見る」は Qiita のプロフィールページへ外部リンク */}
+          <a
+            href="https://qiita.com/s_mikana98_pg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-gray-500 hover:text-gray-700"
+          >
+            もっと見る →
+          </a>
+        </div>
+        {/* 2列 (モバイル) / 4列 (sm以上) のグリッドレイアウト */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {qiitaItems.map((item) => (
+            <QiitaCard key={item.id} item={item} />
+          ))}
+        </div>
+      </section>
 
-      <main className="max-w-5xl mx-auto px-6 py-8 space-y-12">
-        {/* ===== Qiita記事一覧セクション ===== */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">Qiita記事一覧</h2>
-            {/* 「もっと見る」は Qiita のプロフィールページへ外部リンク */}
-            <a
-              href="https://qiita.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              もっと見る →
-            </a>
-          </div>
-          {/* 2列 (モバイル) / 4列 (sm以上) のグリッドレイアウト */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {qiitaItems.map((item) => (
-              <QiitaCard key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
-
-        {/* ===== ブログ記事一覧セクション ===== */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">ブログ記事一覧</h2>
-            {/* 「もっと見る」は /blogs (全記事一覧) へ SPA ナビゲーション */}
-            <Link
-              href="/blogs"
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              もっと見る →
-            </Link>
-          </div>
-          {/* 2列 (モバイル) / 4列 (sm以上) のグリッドレイアウト */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {blogs.map((blog) => (
-              <BlogCard key={blog.id} blog={blog} />
-            ))}
-          </div>
-        </section>
-      </main>
-
-      {/* フッター */}
-      <footer className="border-t border-gray-200 mt-12 py-6 text-center text-sm text-gray-500">
-        Copyright © 2025 - All right reserved by ACME Industries Ltd
-      </footer>
-    </div>
+      {/* ===== ブログ記事一覧セクション ===== */}
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-bold text-gray-800">ブログ記事一覧</h2>
+          {/* 「もっと見る」は /blogs (全記事一覧) へ SPA ナビゲーション */}
+          <Link
+            href="/blogs"
+            className="text-sm text-gray-500 hover:text-gray-700"
+          >
+            もっと見る →
+          </Link>
+        </div>
+        {/* 2列 (モバイル) / 4列 (sm以上) のグリッドレイアウト */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {blogs.map((blog) => (
+            <BlogCard key={blog.id} blog={blog} />
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }

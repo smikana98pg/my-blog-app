@@ -59,7 +59,7 @@ export default function BlogDetailPage({ params }: Props) {
   // 記事が見つからなかった場合の 404 画面
   if (notFound) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="flex flex-1 items-center justify-center">
         <div className="text-center">
           <p className="text-gray-500 mb-4">記事が見つかりませんでした</p>
           <Link href="/blogs" className="text-blue-500 hover:underline">
@@ -73,7 +73,7 @@ export default function BlogDetailPage({ params }: Props) {
   // データ取得中のローディング画面
   if (!blog) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="flex flex-1 items-center justify-center">
         <p className="text-gray-400">読み込み中...</p>
       </div>
     );
@@ -81,49 +81,35 @@ export default function BlogDetailPage({ params }: Props) {
 
   // 記事取得成功時の詳細表示
   return (
-    <div className="min-h-screen bg-white">
-      {/* ヘッダー: サイト名をクリックするとトップへ戻る */}
-      <header className="border-b border-gray-200 px-6 py-4">
-        <Link href="/" className="text-base font-bold text-gray-800 hover:text-gray-600">
-          My Tech Blog
+    <main className="max-w-3xl mx-auto px-6 py-8">
+      {/* パンくずリスト: ブログ一覧へ戻るリンク */}
+      <div className="mb-4">
+        <Link href="/blogs" className="text-sm text-gray-500 hover:text-gray-700">
+          ← ブログ記事一覧
         </Link>
-      </header>
+      </div>
 
-      <main className="max-w-3xl mx-auto px-6 py-8">
-        {/* パンくずリスト: ブログ一覧へ戻るリンク */}
-        <div className="mb-4">
-          <Link href="/blogs" className="text-sm text-gray-500 hover:text-gray-700">
-            ← ブログ記事一覧
-          </Link>
-        </div>
+      {/* 記事タイトルと作成日時 */}
+      <h1 className="text-2xl font-bold text-gray-800 mb-2">{blog.title}</h1>
+      <p className="text-sm text-gray-500 mb-6">{blog.createdAt}</p>
 
-        {/* 記事タイトルと作成日時 */}
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">{blog.title}</h1>
-        <p className="text-sm text-gray-500 mb-6">{blog.createdAt}</p>
-
-        {/* サムネイル画像 */}
-        <div className="relative w-full h-64 mb-8 rounded-lg overflow-hidden">
-          {/* next/image ではなく <img> を使用（外部ドメインの動的URLのため）*/}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={blog.thumbnail.url}
-            alt={blog.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        {/* 本文: microCMS が返す HTML 文字列をそのまま描画する */}
-        {/* XSS リスク: microCMS の管理画面から入力された信頼できる HTML のみ */}
-        <div
-          className="prose prose-gray max-w-none"
-          dangerouslySetInnerHTML={{ __html: blog.content }}
+      {/* サムネイル画像 */}
+      <div className="relative w-full h-64 mb-8 rounded-lg overflow-hidden">
+        {/* next/image ではなく <img> を使用（外部ドメインの動的URLのため）*/}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={blog.thumbnail.url}
+          alt={blog.title}
+          className="w-full h-full object-cover"
         />
-      </main>
+      </div>
 
-      {/* フッター */}
-      <footer className="border-t border-gray-200 mt-12 py-6 text-center text-sm text-gray-500">
-        Copyright © 2025 - All right reserved by ACME Industries Ltd
-      </footer>
-    </div>
+      {/* 本文: microCMS が返す HTML 文字列をそのまま描画する */}
+      {/* XSS リスク: microCMS の管理画面から入力された信頼できる HTML のみ */}
+      <div
+        className="prose prose-gray max-w-none"
+        dangerouslySetInnerHTML={{ __html: blog.content }}
+      />
+    </main>
   );
 }
